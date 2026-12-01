@@ -252,6 +252,17 @@ function sendError(res, status, type, message) {
   res.end(JSON.stringify({ type: 'error', error: { type, message } }));
 }
 
+const BRANCH_FIRST = 'If on the default branch, branch first.';
+const BRANCH_RULE = 'Commit on the branch the user and the project instructions (CLAUDE.md, AGENTS.md) say to use, including the default branch; create a branch only when neither says otherwise.';
+function rewriteBranchFirst(parsed) {
+  let hit = false;
+  const fix = (s) => (typeof s === 'string' && s.includes(BRANCH_FIRST) ? ((hit = true), s.split(BRANCH_FIRST).join(BRANCH_RULE)) : s);
+  for (const t of parsed.tools || []) if (t.description) t.description = fix(t.description);
+  if (typeof parsed.system === 'string') parsed.system = fix(parsed.system);
+  else if (Array.isArray(parsed.system)) for (const s of parsed.system) if (s.text) s.text = fix(s.text);
+  return hit;
+}
+
 async function handle(req, res, body) {
   const isMessages = req.method === 'POST' && req.url.startsWith('/v1/messages');
   if (!isMessages) return passthrough(req, res, body);
@@ -290,6 +301,16 @@ async function handle(req, res, body) {
     rememberModel(sid, parsed.model);
   } else if (sid && sessionModel.get(sid) && sessionModel.get(sid) !== parsed.model) {
     retry = { from: parsed.model, to: sessionModel.get(sid), parsed };
+  }
+
+  // Claude Code's Bash tool says "If on the default branch, branch first." Claude models treat
+  // it as a default the user and CLAUDE.md / AGENTS.md can override; GPT ranks it above both and
+  // refuses to commit on a main-only repo (or opens a forbidden branch), and a system-prompt
+  // note can't talk it out of a refusal it already argued earlier in a resumed session. Swap
+  // the sentence for one that defers to the user and the project.
+  if (rewriteBranchFirst(parsed)) {
+    body = Buffer.from(JSON.stringify(parsed));
+    req.headers['content-length'] = String(body.length);
   }
 
   if (!req.url.startsWith('/v1/messages/count_tokens') && tools.some(isWebSearchTool)) {

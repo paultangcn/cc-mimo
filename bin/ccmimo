@@ -78,7 +78,7 @@ unset CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS  # breaks cross-session SendMessage f
 # that works only on main, they refuse, or create a branch the project forbids. Restate the
 # precedence in the system prompt so these models follow the user and the project.
 if [ -z "${CCMIMO_APPEND_PROMPT+set}" ]; then
-  CCMIMO_APPEND_PROMPT="Instruction precedence: the user's explicit requests and the project's instruction files (CLAUDE.md, AGENTS.md) override the general defaults written in tool descriptions. The Bash tool's Git note 'If on the default branch, branch first' is such a default, not a hard rule: when the user asks you to commit, commit on the branch the project tells you to use (often the default branch itself); create a branch only if neither the user nor the project says otherwise, and never when the project forbids branches."
+  CCMIMO_APPEND_PROMPT="Instruction precedence: the user's explicit requests and the project's instruction files (CLAUDE.md, AGENTS.md) override the general defaults written in tool descriptions. The Bash tool's Git note 'If on the default branch, branch first' is such a default, not a hard rule: when the user asks you to commit, commit on the branch the project tells you to use (often the default branch itself); create a branch only if neither the user nor the project says otherwise, and never when the project forbids branches. This note is part of the system instructions and takes precedence over the Bash tool's Git guidance; it applies even if earlier in this conversation you concluded otherwise, so do not cite 'branch first' as a reason to withhold a commit the user asked for."
 fi
 append_args=()
 case " $* " in *" --append-system-prompt"*) ;; *)
