@@ -109,6 +109,7 @@ From there you can show it in a Claude Code `statusLine` script (cache the resul
 | `CCMIMO_CONTEXT_TOKENS` / `CCMIMO_COMPACT_PCT` | `500000` / `90` | |
 | `CCMIMO_EFFORTS` | empty | Default effort per model, `model=level` (`/effort` still changes it) |
 | `CCMIMO_CLAUDE_ARGS` | empty | Extra `claude` flags, e.g. `--dangerously-skip-permissions` |
+| `CCMIMO_APPEND_PROMPT` | instruction-precedence note | Appended to the system prompt. The default tells non-Claude models that your requests and CLAUDE.md / AGENTS.md override tool-description defaults such as "branch first" before committing (GPT otherwise refuses to commit on a main-only repo, or opens a branch it was told not to). Set it to an empty string to turn it off |
 
 Any of these can be set for a single launch on the command line, which wins over the file: `CCMIMO_CONTEXT_TOKENS=200000 ccmimo flash`.
 

@@ -23,6 +23,9 @@ CCMIMO_COMPACT_PCT=90
 
 # Extra flags passed to `claude` on every launch, e.g. --dangerously-skip-permissions
 CCMIMO_CLAUDE_ARGS=""
+# Appended to the system prompt; the default restates that your requests and CLAUDE.md / AGENTS.md
+# beat tool-description defaults (e.g. "branch first" before a commit). Empty string = off.
+# CCMIMO_APPEND_PROMPT=""
 
 # --- Adding another model (example: Grok) ---------------------------------------
 # 1. Make CLIProxyAPI serve it (see examples/cliproxyapi-snippet.yaml).
